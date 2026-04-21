@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Vínculo — Juego de palabras diario</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#FAFAF7;
+  --bg2:#F2F1EC;
+  --bg3:#E8E7E0;
+  --text:#1A1916;
+  --text2:#6B6A63;
+  --text3:#9E9D96;
+  --border:#D8D7CF;
+  --border2:#C4C3BB;
+  --cat0-bg:#FDF3E3;--cat0-tx:#7A4A1E;
+  --cat1-bg:#E3F2E4;--cat1-tx:#1B5E20;
+  --cat2-bg:#E3EEF9;--cat2-tx:#0D3C6E;
+  --cat3-bg:#EFE3F7;--cat3-tx:#4A148C;
+  --rad:10px;
+  --rad-lg:14px;
+}
+body{font-family:'Instrument Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* NAV */
+nav{display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:56px;border-bottom:1px solid var(--border);background:var(--bg);position:sticky;top:0;z-index:10}
+.nav-logo{font-family:'Instrument Serif',serif;font-size:22px;font-style:italic;letter-spacing:-0.3px;cursor:pointer;text-decoration:none;color:var(--text)}
+.nav-logo span{font-style:normal;font-size:10px;color:var(--text3);font-family:'Instrument Sans',sans-serif;display:block;letter-spacing:1.5px;text-transform:uppercase;line-height:1}
+.nav-links{display:flex;gap:6px}
+.nav-btn{padding:7px 14px;border-radius:99px;border:1px solid var(--border);background:transparent;font-family:'Instrument Sans',sans-serif;font-size:13px;color:var(--text2);cursor:pointer;transition:all .15s}
+.nav-btn:hover{background:var(--bg2);color:var(--text)}
+.nav-btn.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+
+/* VIEWS */
+.view{display:none;max-width:660px;margin:0 auto;padding:2rem 1.25rem}
+.view.active{display:block}
+
+/* HOME */
+.home-hero{text-align:center;padding:2.5rem 0 2rem}
+.home-hero h1{font-family:'Instrument Serif',serif;font-size:52px;font-style:italic;letter-spacing:-1.5px;line-height:1;margin-bottom:12px}
+.home-hero p{font-size:15px;color:var(--text2);max-width:360px;margin:0 auto 2rem;line-height:1.6}
+.hero-btn{display:inline-flex;align-items:center;gap:8px;padding:13px 28px;background:var(--text);color:var(--bg);border:none;border-radius:99px;font-family:'Instrument Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;transition:opacity .15s;text-decoration:none}
+.hero-btn:hover{opacity:.85}
+.hero-btn svg{width:16px;height:16px;flex-shrink:0}
+
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:2rem 0}
+.stat-card{background:var(--bg2);border-radius:var(--rad);padding:16px;text-align:center;border:1px solid var(--border)}
+.stat-num{font-family:'Instrument Serif',serif;font-size:36px;line-height:1}
+.stat-lbl{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:4px}
+
+.seccion-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1.4px;color:var(--text3);margin:2rem 0 .75rem}
+
+.historial-lista{display:flex;flex-direction:column;gap:8px}
+.historial-item{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--bg2);border-radius:var(--rad);border:1px solid var(--border)}
+.hist-fecha{font-size:13px;font-weight:500;text-transform:capitalize}
+.hist-meta{font-size:12px;color:var(--text3);margin-top:2px}
+.hist-dots{display:flex;gap:5px}
+.dot{width:20px;height:20px;border-radius:5px}
+.empty-state{text-align:center;padding:3rem 1rem;color:var(--text3);font-size:14px;line-height:1.7;background:var(--bg2);border-radius:var(--rad-lg);border:1px solid var(--border)}
+
+/* INSTRUCCIONES */
+.instr-block{padding:1.25rem 0;border-bottom:1px solid var(--border)}
+.instr-block:last-child{border-bottom:none;padding-bottom:0}
+.instr-block h3{font-size:15px;font-weight:600;margin-bottom:8px}
+.instr-block p{font-size:14px;color:var(--text2);line-height:1.7}
+.demo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:1rem 0}
+.demo-tile{padding:10px 6px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;font-size:12px;font-weight:600;text-align:center;color:var(--text)}
+.demo-tile.sel{background:var(--text);color:var(--bg);border-color:var(--text)}
+.demo-cat{border-radius:8px;padding:11px 14px;font-size:13px;font-weight:500;margin-top:8px}
+.colores-demo{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:1rem}
+.color-pill{border-radius:8px;padding:10px 14px;font-size:13px;font-weight:600}
+
+/* JUEGO */
+.juego-header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+.juego-header h2{font-family:'Instrument Serif',serif;font-size:26px;font-style:italic}
+.fecha-badge{font-size:12px;color:var(--text3);text-transform:capitalize}
+
+.prog-bar{height:3px;background:var(--border);border-radius:99px;margin-bottom:1.5rem;overflow:hidden}
+.prog-fill{height:100%;background:var(--text);border-radius:99px;transition:width .4s ease}
+
+.cats-resueltas{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}
+.cat-resuelta{border-radius:var(--rad);padding:13px 16px;animation:slideIn .35s ease}
+@keyframes slideIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.cat-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;display:block}
+.cat-words{font-size:14px;font-weight:500;display:block;margin-top:3px}
+
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:.75rem}
+.tile{aspect-ratio:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:600;cursor:pointer;border-radius:var(--rad);border:1px solid var(--border);background:var(--bg);color:var(--text);user-select:none;transition:transform .1s,background .12s,border-color .12s;padding:4px;line-height:1.25}
+.tile:hover{background:var(--bg2)}
+.tile.sel{background:var(--text);color:var(--bg);border-color:var(--text)}
+.tile.shake{animation:shk .4s ease}
+@keyframes shk{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+
+.msg-line{text-align:center;font-size:13px;font-weight:500;min-height:20px;margin-bottom:.5rem;color:var(--text2)}
+.errores-row{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text2);margin-bottom:1rem}
+.burbuja{width:13px;height:13px;border-radius:50%;background:var(--text);transition:background .3s,transform .2s}
+.burbuja.off{background:var(--border);transform:scale(.85)}
+
+.btns-juego{display:flex;gap:7px;flex-wrap:wrap}
+.gjbtn{padding:9px 18px;border-radius:99px;border:1px solid var(--border);background:transparent;font-family:'Instrument Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;color:var(--text);transition:background .12s}
+.gjbtn:hover{background:var(--bg2)}
+.gjbtn.primary{background:var(--text);color:var(--bg);border-color:var(--text)}
+.gjbtn.primary:hover{opacity:.85;background:var(--text)}
+.gjbtn:disabled{opacity:.3;cursor:not-allowed;pointer-events:none}
+
+/* FIN */
+.fin-wrap{text-align:center;padding:2rem 0}
+.fin-wrap h2{font-family:'Instrument Serif',serif;font-size:40px;font-style:italic;margin-bottom:8px}
+.fin-wrap>p{font-size:14px;color:var(--text2);margin-bottom:1.5rem}
+.share-box{background:var(--bg2);border-radius:var(--rad-lg);padding:1.25rem 1rem;font-family:monospace;font-size:18px;letter-spacing:3px;text-align:center;cursor:pointer;border:1px solid var(--border);transition:background .15s;white-space:pre-line;line-height:1.6}
+.share-box:hover{background:var(--bg3)}
+.share-hint{font-size:12px;color:var(--text3);margin:.5rem 0 .25rem}
+.share-copied{font-size:12px;color:#1B5E20;font-weight:500;height:16px;display:block}
+.fin-resumen{display:flex;flex-direction:column;gap:7px;margin-top:1.5rem;text-align:left}
+
+/* ADMIN */
+.admin-toggle{font-size:12px;color:var(--text3);cursor:pointer;background:none;border:none;font-family:'Instrument Sans',sans-serif;text-decoration:underline;text-underline-offset:2px;margin-top:.75rem;padding:0;display:block}
+.admin-panel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rad-lg);padding:1.25rem;margin-top:1rem}
+.admin-panel h3{font-size:14px;font-weight:600;margin-bottom:1rem;color:var(--text)}
+.aform{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding-bottom:1rem;margin-bottom:1rem;border-bottom:1px solid var(--border)}
+.aform:last-of-type{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.aform-label{grid-column:1/-1;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--text3);display:flex;align-items:center;gap:7px}
+.dot-badge{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0}
+.aform input{padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);font-family:'Instrument Sans',sans-serif;font-size:13px;color:var(--text);width:100%}
+.aform input:focus{outline:none;border-color:var(--border2)}
+.aform input.full{grid-column:1/-1}
+.abtn{width:100%;margin-top:1rem;padding:10px;border-radius:var(--rad);background:var(--text);color:var(--bg);border:none;font-family:'Instrument Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:opacity .15s}
+.abtn:hover{opacity:.85}
+
+/* RESPONSIVE */
+@media(max-width:520px){
+  nav{padding:0 1rem}
+  .nav-logo span{display:none}
+  .nav-btn{padding:6px 10px;font-size:12px}
+  .home-hero h1{font-size:40px}
+  .tile{font-size:11px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" onclick="ir('home')" href="#">
+    Vínculo
+    <span>Palabras diarias</span>
+  </a>
+  <div class="nav-links">
+    <button class="nav-btn active" id="nb-home" onclick="ir('home')">Inicio</button>
+    <button class="nav-btn" id="nb-juego" onclick="ir('juego')">Jugar</button>
+    <button class="nav-btn" id="nb-instrucciones" onclick="ir('instrucciones')">Cómo jugar</button>
+  </div>
+</nav>
+
+<!-- ══════════════ HOME ══════════════ -->
+<div class="view active" id="view-home">
+  <div class="home-hero">
+    <h1>Vínculo</h1>
+    <p>Agrupa 16 palabras en cuatro categorías ocultas. Un puzzle nuevo cada día.</p>
+    <button class="hero-btn" onclick="ir('juego')">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="8" cy="8" r="6.5"/>
+        <path d="M6.5 5.5l4 2.5-4 2.5V5.5z" fill="currentColor" stroke="none"/>
+      </svg>
+      Jugar hoy
+    </button>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num" id="stat-jugados">0</div>
+      <div class="stat-lbl">Jugados</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-ganados">0</div>
+      <div class="stat-lbl">Ganados</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-racha">0</div>
+      <div class="stat-lbl">Racha</div>
+    </div>
+  </div>
+
+  <p class="seccion-title">Historial reciente</p>
+  <div class="historial-lista" id="historial-lista">
+    <div class="empty-state">Aún no has jugado ningún puzzle.<br>¡Empieza hoy!</div>
+  </div>
+</div>
+
+<!-- ══════════════ INSTRUCCIONES ══════════════ -->
+<div class="view" id="view-instrucciones">
+  <p class="seccion-title">Cómo jugar</p>
+
+  <div class="instr-block">
+    <h3>El objetivo</h3>
+    <p>Encuentra los cuatro grupos de cuatro palabras que comparten algo en común. Cada palabra pertenece a exactamente un grupo, aunque a veces una misma palabra podría encajar en varios — ¡eso es parte del reto!</p>
+  </div>
+
+  <div class="instr-block">
+    <h3>Paso a paso</h3>
+    <p>Pulsa cuatro fichas para seleccionarlas y luego "Enviar". Si el grupo es correcto, desaparece del tablero con su color y nombre revelados. Si fallas, pierdes una vida.</p>
+    <div class="demo-grid">
+      <div class="demo-tile">CORRER</div>
+      <div class="demo-tile sel">SALTAR</div>
+      <div class="demo-tile">GATO</div>
+      <div class="demo-tile sel">GIRAR</div>
+      <div class="demo-tile sel">TREPAR</div>
+      <div class="demo-tile">LOBO</div>
+      <div class="demo-tile">PERRO</div>
+      <div class="demo-tile sel">CORRER</div>
+    </div>
+    <div class="demo-cat" style="background:var(--cat1-bg);color:var(--cat1-tx)">
+      <strong style="font-size:10px;text-transform:uppercase;letter-spacing:1px;display:block">Verbos de movimiento</strong>
+      CORRER, SALTAR, GIRAR, TREPAR
+    </div>
+  </div>
+
+  <div class="instr-block">
+    <h3>Niveles de dificultad</h3>
+    <p>Los cuatro grupos tienen dificultades distintas, del más fácil al más tricky:</p>
+    <div class="colores-demo">
+      <div class="color-pill" style="background:var(--cat0-bg);color:var(--cat0-tx)">🟨 Fácil</div>
+      <div class="color-pill" style="background:var(--cat1-bg);color:var(--cat1-tx)">🟩 Medio</div>
+      <div class="color-pill" style="background:var(--cat2-bg);color:var(--cat2-tx)">🟦 Difícil</div>
+      <div class="color-pill" style="background:var(--cat3-bg);color:var(--cat3-tx)">🟪 Muy difícil</div>
+    </div>
+  </div>
+
+  <div class="instr-block">
+    <h3>El mensaje "¡Casi!"</h3>
+    <p>Si seleccionas tres palabras correctas de un grupo y una incorrecta, verás el aviso <em>"¡Casi! Una palabra no encaja"</em>. Úsalo para afinar tu razonamiento sin perder el grupo.</p>
+  </div>
+
+  <div class="instr-block">
+    <h3>Vidas y fin del juego</h3>
+    <p>Tienes 4 intentos fallidos. Cuando se agotan, el juego termina y se revelan todos los grupos. Puedes compartir tu resultado en forma de grid de emojis para no hacer spoiler a nadie.</p>
+  </div>
+
+  <div style="margin-top:1.75rem">
+    <button class="hero-btn" onclick="ir('juego')">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="8" cy="8" r="6.5"/>
+        <path d="M6.5 5.5l4 2.5-4 2.5V5.5z" fill="currentColor" stroke="none"/>
+      </svg>
+      Jugar ahora
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════ JUEGO ══════════════ -->
+<div class="view" id="view-juego">
+
+  <div id="juego-activo">
+    <div class="juego-header">
+      <h2>Puzzle de hoy</h2>
+      <span class="fecha-badge" id="fecha-badge"></span>
+    </div>
+    <div class="prog-bar"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+
+    <div class="cats-resueltas" id="cats-resueltas"></div>
+    <div class="board" id="board"></div>
+
+    <p class="msg-line" id="msg-line"></p>
+
+    <div class="errores-row">
+      <span>Vidas:</span>
+      <span class="burbuja" id="v1"></span>
+      <span class="burbuja" id="v2"></span>
+      <span class="burbuja" id="v3"></span>
+      <span class="burbuja" id="v4"></span>
+    </div>
+
+    <div class="btns-juego">
+      <button class="gjbtn" onclick="barajar()">Barajar</button>
+      <button class="gjbtn" onclick="desel()">Limpiar</button>
+      <button class="gjbtn primary" id="btn-enviar" onclick="enviar()" disabled>Enviar</button>
+    </div>
+
+    <button class="admin-toggle" onclick="toggleAdmin()">✏️ Editar puzzle de hoy</button>
+    <div class="admin-panel" id="admin-panel" style="display:none">
+      <h3>Editor de puzzle</h3>
+      <div id="admin-forms"></div>
+      <button class="abtn" onclick="aplicarAdmin()">Guardar y reiniciar juego</button>
+    </div>
+  </div>
+
+  <!-- PANTALLA FIN -->
+  <div id="juego-fin" style="display:none">
+    <div class="fin-wrap">
+      <h2 id="fin-titulo"></h2>
+      <p id="fin-sub"></p>
+
+      <div class="share-box" id="share-box" onclick="copiarShare()" title="Pulsa para copiar"></div>
+      <p class="share-hint">Pulsa el recuadro para copiar y compartir sin spoilers</p>
+      <span class="share-copied" id="copied-msg"></span>
+
+      <div class="fin-resumen" id="fin-resumen"></div>
+
+      <button class="gjbtn" style="margin-top:1.75rem;width:100%;justify-content:center;display:flex" onclick="resetJuego()">Jugar de nuevo</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  DATOS DEL PUZZLE
+//  Edita este array para cambiar el puzzle diario.
+//  El orden es: fácil → medio → difícil → muy difícil
+// ═══════════════════════════════════════════════
+const puzzleData = [
+  {
+    nombre: 'Cosas que duelen',
+    palabras: ['RODILLA', 'ORGULLO', 'FACTURA', 'DESAMOR']
+  },
+  {
+    nombre: 'Animales en modismos',
+    palabras: ['PERRO', 'GATO', 'ZORRO', 'LOBO']
+  },
+  {
+    nombre: 'Verbos de movimiento',
+    palabras: ['CORRER', 'SALTAR', 'GIRAR', 'TREPAR']
+  },
+  {
+    nombre: 'Con "SOL" dentro',
+    palabras: ['CONSOLA', 'RESOLUCIÓN', 'ABSOLUTO', 'PARASOL']
+  }
+];
+
+// ═══════════════════════════════════════════════
+//  COLORES Y EMOJIS (no tocar salvo rediseño)
+// ═══════════════════════════════════════════════
+const CATS_COLORS = [
+  { bg: '#FDF3E3', tx: '#7A4A1E' },
+  { bg: '#E3F2E4', tx: '#1B5E20' },
+  { bg: '#E3EEF9', tx: '#0D3C6E' },
+  { bg: '#EFE3F7', tx: '#4A148C' }
+];
+const EMOJIS = ['🟨', '🟩', '🟦', '🟪'];
+
+// ═══════════════════════════════════════════════
+//  ESTADO DEL JUEGO
+// ═══════════════════════════════════════════════
+let g = {};
+let historial = JSON.parse(localStorage.getItem('vinculo_historial') || '[]');
+let activePuzzle = JSON.parse(JSON.stringify(puzzleData)); // copia editable
+
+function hoyStr() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function iniciarJuego() {
+  g = {
+    tablero: activePuzzle.flatMap(c => c.palabras).sort(() => Math.random() - .5),
+    sel: [],
+    errores: 0,
+    maxErr: 4,
+    resueltas: [],
+    fin: false,
+    intentos: []
+  };
+  document.getElementById('cats-resueltas').innerHTML = '';
+  document.getElementById('juego-activo').style.display = '';
+  document.getElementById('juego-fin').style.display = 'none';
+  renderBoard();
+  renderVidas();
+  setMsg('');
+  actualizarProg();
+
+  const d = new Date();
+  document.getElementById('fecha-badge').textContent =
+    d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+// ═══════════════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════════════
+function renderBoard() {
+  const b = document.getElementById('board');
+  b.innerHTML = '';
+  g.tablero.forEach(p => {
+    const t = document.createElement('div');
+    t.className = 'tile' + (g.sel.includes(p) ? ' sel' : '');
+    t.textContent = p;
+    t.onclick = () => toggleTile(p);
+    b.appendChild(t);
+  });
+  document.getElementById('btn-enviar').disabled = g.sel.length !== 4;
+}
+
+function renderVidas() {
+  for (let i = 1; i <= 4; i++) {
+    const v = document.getElementById('v' + i);
+    v.classList.toggle('off', i > (g.maxErr - g.errores));
+  }
+}
+
+function actualizarProg() {
+  const pct = (g.resueltas.length / activePuzzle.length) * 100;
+  document.getElementById('prog').style.width = pct + '%';
+}
+
+function setMsg(t) {
+  document.getElementById('msg-line').textContent = t;
+}
+
+// ═══════════════════════════════════════════════
+//  LÓGICA DE JUEGO
+// ═══════════════════════════════════════════════
+function toggleTile(p) {
+  if (g.fin) return;
+  if (g.sel.includes(p)) {
+    g.sel = g.sel.filter(x => x !== p);
+  } else {
+    if (g.sel.length >= 4) return;
+    g.sel.push(p);
+  }
+  renderBoard();
+}
+
+function barajar() {
+  g.tablero = g.tablero.sort(() => Math.random() - .5);
+  renderBoard();
+}
+
+function desel() {
+  g.sel = [];
+  renderBoard();
+}
+
+function enviar() {
+  if (g.sel.length !== 4 || g.fin) return;
+  const sel = new Set(g.sel);
+  const cat = activePuzzle.find(c => c.palabras.every(p => sel.has(p)));
+  const idx = cat ? activePuzzle.indexOf(cat) : -1;
+
+  g.intentos.push({ sel: [...g.sel], ok: !!cat, idx });
+
+  if (cat) {
+    g.resueltas.push(idx);
+    g.tablero = g.tablero.filter(p => !cat.palabras.includes(p));
+    g.sel = [];
+    mostrarCat(cat, idx);
+    renderBoard();
+    renderVidas();
+    actualizarProg();
+    setMsg('');
+    if (g.resueltas.length === activePuzzle.length) setTimeout(mostrarFin, 600);
+  } else {
+    const cercana = activePuzzle.find(c =>
+      c.palabras.filter(p => sel.has(p)).length === 3
+    );
+    setMsg(cercana ? '¡Casi! Una palabra no encaja' : 'Grupo incorrecto, sigue intentando');
+    g.errores++;
+    g.sel = [];
+    renderVidas();
+    document.querySelectorAll('.tile').forEach(t => t.classList.add('shake'));
+    setTimeout(() => {
+      document.querySelectorAll('.tile').forEach(t => t.classList.remove('shake'));
+      renderBoard();
+    }, 420);
+    if (g.errores >= g.maxErr) setTimeout(mostrarFin, 700);
+  }
+}
+
+function mostrarCat(cat, idx) {
+  const c = CATS_COLORS[idx % 4];
+  const d = document.createElement('div');
+  d.className = 'cat-resuelta';
+  d.style.background = c.bg;
+  d.innerHTML = `
+    <span class="cat-label" style="color:${c.tx}">${cat.nombre}</span>
+    <span class="cat-words" style="color:${c.tx}">${cat.palabras.join(', ')}</span>
+  `;
+  document.getElementById('cats-resueltas').appendChild(d);
+}
+
+function mostrarFin() {
+  g.fin = true;
+  const ganado = g.resueltas.length === activePuzzle.length;
+  guardarHistorial(ganado);
+
+  document.getElementById('juego-activo').style.display = 'none';
+  document.getElementById('juego-fin').style.display = '';
+
+  document.getElementById('fin-titulo').textContent = ganado ? '¡Enhorabuena!' : 'Fin del juego';
+  document.getElementById('fin-sub').textContent = ganado
+    ? `Resuelto con ${g.errores} error${g.errores !== 1 ? 'es' : ''}.`
+    : `Te quedaron ${activePuzzle.length - g.resueltas.length} grupos por descubrir.`;
+
+  document.getElementById('share-box').textContent = generarShare();
+
+  const res = document.getElementById('fin-resumen');
+  res.innerHTML = '';
+  activePuzzle.forEach((cat, idx) => {
+    const c = CATS_COLORS[idx % 4];
+    const d = document.createElement('div');
+    d.className = 'cat-resuelta';
+    d.style.background = c.bg;
+    d.innerHTML = `
+      <span class="cat-label" style="color:${c.tx}">${cat.nombre}</span>
+      <span class="cat-words" style="color:${c.tx}">${cat.palabras.join(', ')}</span>
+    `;
+    res.appendChild(d);
+  });
+}
+
+function generarShare() {
+  const hoy = new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'numeric' });
+  let s = `Vínculo ${hoy}\n`;
+  g.intentos.forEach(intento => {
+    const emojis = intento.sel.map(p => {
+      const catIdx = activePuzzle.findIndex(c => c.palabras.includes(p));
+      return EMOJIS[catIdx % 4] || '⬜';
+    });
+    s += emojis.join('') + '\n';
+  });
+  return s.trim();
+}
+
+function copiarShare() {
+  const txt = document.getElementById('share-box').textContent;
+  navigator.clipboard.writeText(txt).then(() => {
+    const el = document.getElementById('copied-msg');
+    el.textContent = '¡Copiado al portapapeles!';
+    setTimeout(() => { el.textContent = ''; }, 2500);
+  }).catch(() => {
+    // fallback para navegadores sin clipboard API
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    document.getElementById('copied-msg').textContent = '¡Copiado!';
+    setTimeout(() => { document.getElementById('copied-msg').textContent = ''; }, 2500);
+  });
+}
+
+function resetJuego() {
+  iniciarJuego();
+}
+
+// ═══════════════════════════════════════════════
+//  HISTORIAL Y ESTADÍSTICAS
+// ═══════════════════════════════════════════════
+function guardarHistorial(ganado) {
+  const entry = {
+    fecha: hoyStr(),
+    ganado,
+    errores: g.errores,
+    resueltas: g.resueltas.length
+  };
+  historial.unshift(entry);
+  if (historial.length > 30) historial = historial.slice(0, 30);
+  localStorage.setItem('vinculo_historial', JSON.stringify(historial));
+  actualizarStats();
+  renderHistorial();
+}
+
+function actualizarStats() {
+  document.getElementById('stat-jugados').textContent = historial.length;
+  document.getElementById('stat-ganados').textContent = historial.filter(h => h.ganado).length;
+  let racha = 0;
+  for (let h of historial) { if (h.ganado) racha++; else break; }
+  document.getElementById('stat-racha').textContent = racha;
+}
+
+function renderHistorial() {
+  const el = document.getElementById('historial-lista');
+  if (historial.length === 0) {
+    el.innerHTML = '<div class="empty-state">Aún no has jugado ningún puzzle.<br>¡Empieza hoy!</div>';
+    return;
+  }
+  el.innerHTML = '';
+  historial.slice(0, 7).forEach(h => {
+    const d = new Date(h.fecha + 'T12:00:00');
+    const label = d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'short' });
+    const dots = activePuzzle.map((_, i) => {
+      const c = CATS_COLORS[i % 4];
+      const resuelta = h.resueltas > i;
+      return `<div class="dot" style="background:${resuelta ? c.bg : 'var(--border)'};border:1px solid ${resuelta ? c.tx + '50' : 'var(--border)'}"></div>`;
+    }).join('');
+    const div = document.createElement('div');
+    div.className = 'historial-item';
+    div.innerHTML = `
+      <div>
+        <div class="hist-fecha">${label}</div>
+        <div class="hist-meta">${h.ganado ? '✓ Completado' : '✗ No completado'} · ${h.errores} error${h.errores !== 1 ? 'es' : ''}</div>
+      </div>
+      <div class="hist-dots">${dots}</div>
+    `;
+    el.appendChild(div);
+  });
+}
+
+// ═══════════════════════════════════════════════
+//  EDITOR DE PUZZLE (admin)
+// ═══════════════════════════════════════════════
+function toggleAdmin() {
+  const p = document.getElementById('admin-panel');
+  p.style.display = p.style.display === 'none' ? 'block' : 'none';
+  if (p.style.display === 'block') buildAdminForms();
+}
+
+function buildAdminForms() {
+  const c = document.getElementById('admin-forms');
+  c.innerHTML = '';
+  const labels = ['Fácil', 'Medio', 'Difícil', 'Muy difícil'];
+  activePuzzle.forEach((cat, i) => {
+    const col = CATS_COLORS[i];
+    const div = document.createElement('div');
+    div.className = 'aform';
+    div.innerHTML = `
+      <div class="aform-label">
+        <span class="dot-badge" style="background:${col.bg};border:1px solid ${col.tx}60"></span>
+        ${labels[i]}
+      </div>
+      <input class="full" value="${cat.nombre}" id="an-${i}" placeholder="Nombre de la categoría"/>
+      ${cat.palabras.map((p, j) => `<input value="${p}" id="ap-${i}-${j}" placeholder="Palabra ${j + 1}"/>`).join('')}
+    `;
+    c.appendChild(div);
+  });
+}
+
+function aplicarAdmin() {
+  activePuzzle = activePuzzle.map((cat, i) => ({
+    nombre: document.getElementById(`an-${i}`)?.value || cat.nombre,
+    palabras: cat.palabras.map((_, j) =>
+      (document.getElementById(`ap-${i}-${j}`)?.value || cat.palabras[j]).toUpperCase().trim()
+    )
+  }));
+  document.getElementById('admin-panel').style.display = 'none';
+  iniciarJuego();
+}
+
+// ═══════════════════════════════════════════════
+//  NAVEGACIÓN
+// ═══════════════════════════════════════════════
+function ir(vista) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-' + vista).classList.add('active');
+  document.getElementById('nb-' + vista).classList.add('active');
+  if (vista === 'juego' && g.tablero === undefined) iniciarJuego();
+}
+
+// ═══════════════════════════════════════════════
+//  ARRANQUE
+// ═══════════════════════════════════════════════
+iniciarJuego();
+actualizarStats();
+renderHistorial();
+</script>
+</body>
+</html>
